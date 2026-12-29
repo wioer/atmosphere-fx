@@ -1,0 +1,73 @@
+#atmosphere-fx-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    transition: background 1.8s ease, opacity 0.6s ease;
+    overflow: hidden;
+}
+
+#atmosphere-fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.6s ease;
+}
+
+/* Фоны для каждого настроения */
+#atmosphere-fx-overlay[data-mood="neutral"] {
+    background: radial-gradient(circle at 50% 30%, rgba(120, 140, 170, 0.14), rgba(15, 20, 30, 0.25));
+}
+
+#atmosphere-fx-overlay[data-mood="sunny"] {
+    background: linear-gradient(160deg, rgba(255, 215, 110, 0.28) 0%, rgba(135, 206, 250, 0.22) 55%, rgba(255, 180, 100, 0.18) 100%);
+}
+
+#atmosphere-fx-overlay[data-mood="night"] {
+    background: radial-gradient(circle at 80% 18%, rgba(220, 235, 255, 0.22) 0%, rgba(18, 26, 56, 0.55) 45%, rgba(6, 10, 24, 0.72) 100%);
+}
+
+#atmosphere-fx-overlay[data-mood="rain"] {
+    background: linear-gradient(180deg, rgba(30, 45, 65, 0.55) 0%, rgba(15, 25, 38, 0.62) 100%);
+}
+
+#atmosphere-fx-overlay[data-mood="home"] {
+    background: radial-gradient(circle at 25% 25%, rgba(255, 196, 130, 0.24) 0%, rgba(92, 62, 42, 0.34) 60%, rgba(35, 22, 16, 0.48) 100%);
+}
+
+#atmosphere-fx-overlay[data-mood="luxury"] {
+    background: radial-gradient(circle at 50% 20%, rgba(255, 215, 120, 0.26) 0%, rgba(75, 28, 52, 0.42) 55%, rgba(18, 8, 18, 0.6) 100%);
+}
+
+#atmosphere-fx-overlay[data-mood="dark"] {
+    background: radial-gradient(circle at 50% 50%, rgba(35, 15, 25, 0.25) 0%, rgba(8, 5, 10, 0.78) 100%);
+}
+
+#atmosphere-fx-overlay[data-mood="romantic"] {
+    background: radial-gradient(circle at 50% 35%, rgba(255, 120, 165, 0.28) 0%, rgba(120, 25, 65, 0.38) 65%, rgba(35, 10, 25, 0.52) 100%);
+}
+
+/* Настройки в панели расширений */
+.afx-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 6px 0;
+}
+
+.afx-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.afx-badge {
+    font-size: 0.85em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+}
