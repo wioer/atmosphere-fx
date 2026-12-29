@@ -1,4 +1,5 @@
-import { eventSource, event_types, getContext } from "../../../../script.js";
+import { eventSource, event_types } from "../../../../script.js";
+import { getContext } from "../../../extensions.js";
 
 const STORAGE_KEY = "atmosphere_fx_settings";
 
@@ -11,10 +12,9 @@ const defaultSettings = {
 
 let settings = { ...defaultSettings };
 let currentMood = "neutral";
-let canvas, ctx, overlay, animId;
+let canvas, ctx, overlay;
 let particles = [];
 
-// Словарь триггеров (RU + EN)
 const MOOD_KEYWORDS = {
     rain: [
         "дожд", "ливень", "гроза", "гром", "молни", "капли", "лужи", "зонт", "промок", "сыро",
@@ -114,7 +114,6 @@ function detectMoodFromChat() {
     const chat = context?.chat || [];
     if (!chat.length) return "neutral";
 
-    // Берём последние 3 сообщения для анализа контекста
     const recentText = chat
         .slice(-3)
         .map(m => (m.mes || "").toLowerCase())
@@ -203,7 +202,7 @@ function drawSparkle(ctx, x, y, size) {
 }
 
 function renderLoop() {
-    animId = requestAnimationFrame(renderLoop);
+    requestAnimationFrame(renderLoop);
     if (!ctx || !settings.enabled) {
         if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
         return;
@@ -213,7 +212,6 @@ function renderLoop() {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    // Луна для ночного режима
     if (currentMood === "night") {
         const mx = w * 0.84;
         const my = h * 0.16;
@@ -227,7 +225,6 @@ function renderLoop() {
         ctx.fill();
     }
 
-    // Солнечные лучи
     if (currentMood === "sunny") {
         const grad = ctx.createRadialGradient(w * 0.15, h * 0.1, 10, w * 0.15, h * 0.1, w * 0.45);
         grad.addColorStop(0, "rgba(255, 245, 190, 0.35)");
@@ -243,8 +240,8 @@ function renderLoop() {
             p.x -= 1.8;
             p.y += 11 + p.r * 2.5;
             if (p.y > h) { p.y = -15; p.x = Math.random() * (w + 100); }
-            ctx.strokeStyle = `rgba(180, 215, 255, ${p.alpha * 0.65})`;
-            ctx.lineWidth = 1.1;
+            ctx.strokeStyle = `rgba(180, 215, 255, ${p.alpha * 0.75})`;
+            ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p.x - 2.5, p.y + 14);
@@ -268,7 +265,6 @@ function renderLoop() {
             ctx.fill();
 
         } else if (currentMood === "home") {
-            // Лёгкая пыль в тёплом свете
             p.x += Math.sin(p.phase) * 0.25;
             p.y += Math.cos(p.phase * 0.8) * 0.2;
             if (p.x < 0) p.x = w;
@@ -281,7 +277,6 @@ function renderLoop() {
             ctx.fill();
 
         } else if (currentMood === "luxury") {
-            // Блёстки и золотые блики
             p.y -= 0.25;
             if (p.y < -15) { p.y = h + 15; p.x = Math.random() * w; }
             const glint = Math.abs(Math.sin(p.phase * 1.8));
@@ -289,7 +284,6 @@ function renderLoop() {
             drawSparkle(ctx, p.x, p.y, p.r * 3.2);
 
         } else if (currentMood === "dark") {
-            // Медленный тёмный пепел / туман
             p.x += Math.sin(p.phase) * 0.4;
             p.y -= 0.45;
             if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
@@ -299,7 +293,6 @@ function renderLoop() {
             ctx.fill();
 
         } else if (currentMood === "romantic") {
-            // Всплывающие сердечки
             p.x += Math.sin(p.phase) * 0.55;
             p.y -= 0.75 + p.r * 0.15;
             if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
@@ -307,7 +300,6 @@ function renderLoop() {
             drawHeart(ctx, p.x, p.y, 7 + p.r * 2.2);
 
         } else {
-            // Нейтральный спокойный эффект
             p.x += p.vx;
             p.y += p.vy;
             if (p.x < 0) p.x = w;
@@ -399,6 +391,8 @@ jQuery(async () => {
     buildSettingsUI();
     initParticles(currentMood);
     renderLoop();
+
+    setTimeout(updateAtmosphere, 600);
 
     eventSource.on(event_types.MESSAGE_RECEIVED, updateAtmosphere);
     eventSource.on(event_types.MESSAGE_SENT, updateAtmosphere);
